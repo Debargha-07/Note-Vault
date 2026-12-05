@@ -1,4 +1,4 @@
-.PHONY: help dev run upgrade downgrade revision current history heads secret  
+.PHONY: help dev run upgrade downgrade revision current history heads secret test 
 
 help:
 	@echo Common NoteVault commands:
@@ -12,7 +12,7 @@ help:
 	@echo make history   Show migration history
 	@echo make heads     Show migration heads
 	@echo make secret    Generate a JWT secret 
-
+	@echo make test      Run the pytest suite
 install:
 	uv sync
 
@@ -55,4 +55,5 @@ heads:
 secret:
 	uv run python -c "import secrets; print(secrets.token_urlsafe(64))"
 
-	
+test:
+	uv run pytest -v
