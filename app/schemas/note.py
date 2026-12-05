@@ -28,3 +28,7 @@ class NoteRead(NoteBase):
     created_at: datetime
     updated_at: datetime
 
+
+#Same as NoteRead, plus when the note was trashed. Used only by GET /notes/trash.
+class NoteTrashRead(NoteRead):
+    deleted_at: datetime

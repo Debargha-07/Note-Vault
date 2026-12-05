@@ -18,12 +18,16 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
 
+    
+    active_notes: Mapped[list["Note"]]= relationship(
+        "Note",
+        primaryjoin="and_(User.id == Note.user_id, Note.deleted_at.is_(None))",
+        viewonly=True,
+    )
+
     tags: Mapped[list["Tag"]]= relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
     def __repr__(self)->str:
         return f"<User id={self.id} email={self.email}>"
-    
-    
-
