@@ -1,5 +1,6 @@
 from datetime import datetime
-from sqlalchemy import ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -23,6 +24,16 @@ class Note(Base):
         onupdate=func.now()
     )
 
+    # Soft delete: NULL = active note, a timestamp = note is in the trash.
+    # No default on purpose, so every existing/new note starts out active.
+    # MySQL DATETIME has no fractional seconds by default, so two deletes in
+    # the same second would tie when sorting the trash -> use DATETIME(6) on MySQL.
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime().with_variant(mysql.DATETIME(fsp=6), "mysql"),
+        nullable=True,
+        index=True,
+    )
+
     user: Mapped["User"] = relationship(back_populates="notes")
     tags: Mapped[list["Tag"]] = relationship(
         secondary=note_tags,
@@ -31,4 +42,3 @@ class Note(Base):
 
     def __repr__(self) -> str:
         return f"<Note id={self.id} title={self.title!r} user_id={self.user_id}>"
-    

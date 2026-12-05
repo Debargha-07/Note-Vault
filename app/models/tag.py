@@ -24,6 +24,14 @@ class Tag(Base):
         back_populates="tags"
     )
 
+    
+    active_notes: Mapped[list["Note"]] = relationship(
+        "Note",
+        secondary=note_tags,
+        primaryjoin="Tag.id == note_tags.c.tag_id",
+        secondaryjoin="and_(Note.id == note_tags.c.note_id, Note.deleted_at.is_(None))",
+        viewonly=True,
+    )
+
     def __repr__(self) -> str:
         return f"<Tag id={self.id} name={self.name!r} user_id={self.user_id}>"
-    
